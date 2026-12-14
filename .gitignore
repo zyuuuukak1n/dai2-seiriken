@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & runtime data
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Local-only operational docs & session logs
+DEPLOYMENT_GUIDE_LOCAL.md
+SESSION_HISTORY.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

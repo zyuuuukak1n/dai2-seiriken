@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>先行上映会 整理券モニター（非公式）</title>
+  <meta name="description" content="だいにぐるーぷ先行上映会（物販・インチキくじ）の整理券呼び出し状況から「あと何番・あと何分くらいか」の目安表示とWeb Push通知を行う非公式ファンメイドツールです。">
+  <meta name="theme-color" content="#0e241c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="整理券モニター">
+
+  <!-- Open Graph / Twitter Card (FQDN absolute URLs) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="先行上映会 整理券モニター（非公式）">
+  <meta property="og:title" content="先行上映会 整理券モニター（非公式ファンメイド）">
+  <meta property="og:description" content="物販・インチキくじの整理券呼び出し状況から「あと何番・あと約何分」の目安とWeb Push通知をお届けする非公式ツール。">
+  <meta property="og:url" content="https://zyuuuukak1n.dev/dai2-seiriken/">
+  <meta property="og:image" content="https://zyuuuukak1n.dev/dai2-seiriken/ogp.jpg?v=3">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="先行上映会 整理券モニター（非公式ファンメイド）">
+  <meta name="twitter:description" content="物販・インチキくじの呼び出し状況から「あと何番・あと約何分」の目安表示とWeb Push通知。">
+  <meta name="twitter:image" content="https://zyuuuukak1n.dev/dai2-seiriken/ogp.jpg?v=3">
+
+  <link rel="manifest" href="./manifest.json?v=__ASSET_VERSION__">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192-v2.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180-v2.png">
+  <link rel="stylesheet" href="./styles.css?v=__ASSET_VERSION__">
+</head>
+<body data-kind="lottery">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-main">
+        <div class="title-block">
+          <span class="unofficial-badge">非公式ファンメイド</span>
+          <h1>先行上映会 整理券モニター</h1>
+        </div>
+        <a
+          id="header-official-link"
+          class="official-link-btn"
+          data-official-link
+          href="https://dai2group.jp/pages/seiriken"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>公式ページ</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <!-- Stale / error banner -->
+    <div id="stale-banner" class="alert-banner alert-warning hidden" role="alert">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span id="stale-banner-text">最新データの取得に遅延が発生しています。直近の正常データを表示中です。</span>
+    </div>
+
+    <main class="main-content">
+      <!-- Kind Switcher -->
+      <section class="segmented-control" role="tablist" aria-label="整理券種別">
+        <button
+          id="tab-lottery"
+          class="segment-btn active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-kind="lottery"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+            <path d="M13 5v2"></path>
+            <path d="M13 17v2"></path>
+            <path d="M13 11v2"></path>
+          </svg>
+          <span class="segment-label">インチキくじ</span>
+          <span id="tab-lottery-badge" class="segment-pill">--</span>
+        </button>
+
+        <button
+          id="tab-goods"
+          class="segment-btn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-kind="goods"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="segment-label">グッズストア</span>
+          <span id="tab-goods-badge" class="segment-pill">--</span>
+        </button>
+      </section>
+
+      <!-- Ticket Number Input -->
+      <section class="card input-card">
+        <div class="input-row">
+          <label for="ticket-number-input" class="input-label">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="5"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+            <span>あなたの整理券番号</span>
+          </label>
+          <div class="number-controls">
+            <button id="btn-dec" class="icon-btn" type="button" aria-label="番号を1減らす">−</button>
+            <input
+              id="ticket-number-input"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="99999"
+              placeholder="例: 176"
+              autocomplete="off"
+            >
+            <button id="btn-inc" class="icon-btn" type="button" aria-label="番号を1増やす">＋</button>
+            <button id="btn-clear" class="text-btn" type="button">クリア</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Status Hero Card -->
+      <section id="status-card" class="card status-card">
+        <div class="status-card-header">
+          <div class="meta-pills">
+            <span id="round-pill" class="meta-pill">第 -- 回</span>
+            <span id="flag-pill" class="status-pill status-neutral">読み込み中</span>
+          </div>
+          <span id="updated-at-text" class="updated-time">更新: --:--:--</span>
+        </div>
+
+        <div id="schedule-slot-bar" class="schedule-slot-bar hidden">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="schedule-slot-text"></span>
+        </div>
+
+        <p id="schedule-slot-note" class="schedule-slot-note hidden"></p>
+
+        <div id="status-notice" class="status-notice hidden" role="status">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span id="status-notice-text"></span>
+        </div>
+
+        <div id="called-hero" class="called-hero hidden" role="status" aria-live="polite">
+          <span id="called-hero-badge" class="called-hero-badge">呼び出し中</span>
+          <div id="called-hero-number" class="called-hero-number">--</div>
+          <div class="called-hero-title">あなたの順番です！</div>
+          <p id="called-hero-sub" class="called-hero-sub">売場へ向かってください</p>
+        </div>
+
+        <div id="kpi-grid" class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-label">現在呼出中</span>
+            <div class="kpi-value-wrap">
+              <span id="called-up-to-value" class="kpi-value">--</span>
+              <span id="called-up-to-unit" class="kpi-unit">番まで</span>
+            </div>
+          </div>
+
+          <div class="kpi-box kpi-highlight">
+            <span class="kpi-label">あなたの順番まで</span>
+            <div class="kpi-value-wrap">
+              <span id="remaining-value" class="kpi-value">--</span>
+              <span id="remaining-unit" class="kpi-unit">番</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="eta-panel" class="eta-panel">
+          <div class="eta-main">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <div>
+              <span class="eta-label">推定待ち時間（目安）</span>
+              <div id="eta-value" class="eta-value">読み込み中...</div>
+            </div>
+          </div>
+          <div id="speed-badge" class="speed-badge">進行速度: --</div>
+        </div>
+
+        <p id="eta-disclaimer" class="micro-disclaimer">
+          ※ 待ち時間の推定は過去の進行速度に基づく目安であり、案内時刻を保証するものではありません。最新かつ正確な情報は必ず公式ページをご確認ください。
+        </p>
+      </section>
+
+      <!-- Queue Animation & Share Card -->
+      <section class="card canvas-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>列のイメージ</span>
+          </h2>
+          <button id="btn-share-card" class="secondary-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span>共有カード保存</span>
+          </button>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="queue-canvas" aria-label="整理券の列のアニメーションイメージ"></canvas>
+        </div>
+
+        <!-- Distance to shop gauge -->
+        <div class="distance-gauge">
+          <div class="gauge-labels">
+            <span id="gauge-left-label">あなたの位置</span>
+            <span id="gauge-mid-label" class="gauge-mid">--</span>
+            <span id="gauge-right-label">お店（呼出先頭）</span>
+          </div>
+          <div class="gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gauge-bar-role">
+            <div id="gauge-fill" class="gauge-fill" style="width: 0%"></div>
+            <div id="gauge-marker" class="gauge-marker" style="left: 0%"></div>
+          </div>
+        </div>
+
+        <p id="canvas-caption" class="canvas-caption">※ 列の様子はイメージです（髪型・服装はランダム生成、緑色があなたです）</p>
+      </section>
+
+      <!-- Web Push Notification Card -->
+      <section class="card push-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+            </svg>
+            <span>順番近づき通知（Web Push）</span>
+          </h2>
+          <span id="push-status-pill" class="status-pill status-neutral">OFF</span>
+        </div>
+
+        <p id="push-description" class="push-desc">
+          あと50番・20番・5番・呼び出し時の節目で通知を受け取れます。
+        </p>
+
+        <div class="push-actions">
+          <button id="btn-push-toggle" class="primary-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="btn-push-label">通知をONにする</span>
+          </button>
+          <button id="btn-test-push" class="secondary-btn test-push-btn hidden" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span>テスト通知を送る</span>
+          </button>
+        </div>
+
+        <p id="push-feedback" class="push-feedback hidden" role="status"></p>
+
+        <!-- iOS Home Screen PWA Guide (shown automatically on iPhone/iPad Safari non-standalone) -->
+        <div id="ios-pwa-guide" class="ios-guide hidden">
+          <div class="ios-guide-title">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span>iPhone / iPad で通知を使うには（iOS 16.4以上必須）</span>
+          </div>
+          <ol class="ios-guide-steps">
+            <li>Safari下部メニューの<strong>共有ボタン（□に↑）</strong>をタップ</li>
+            <li>メニューから<strong>「ホーム画面に追加」</strong>をタップして追加</li>
+            <li>ホーム画面に追加されたアイコンから開き直して、もう一度「通知をONにする」を押してください</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Progress History Chart -->
+      <section class="card chart-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>呼び出し推移（直近2時間）</span>
+          </h2>
+          <span id="chart-points-count" class="muted-meta">--</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="history-chart" aria-label="直近2時間の呼び出し番号推移グラフ"></canvas>
+        </div>
+      </section>
+
+      <!-- Timetable Schedule Section -->
+      <section id="schedule-section" class="card schedule-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>タイムスケジュール</span>
+          </h2>
+          <span id="schedule-now-meta" class="muted-meta"></span>
+        </div>
+
+        <div id="schedule-today-container" class="schedule-today-container"></div>
+        <div id="schedule-others-container" class="schedule-others-container"></div>
+
+        <div id="schedule-footer" class="schedule-footer">
+          <ul id="schedule-notes" class="schedule-notes"></ul>
+          <p class="schedule-source">
+            出典：
+            <a
+              id="schedule-source-link"
+              href="https://x.com/dai2group/status/2120038138575978745"
+              target="_blank"
+              rel="noopener noreferrer"
+            >公式X投稿（@dai2group）</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>
+        本ページはファンによる<strong>非公式モニター</strong>であり、だいにぐるーぷ公式とは一切関係ありません。
+      </p>
+      <p>
+        公式整理券ページ：
+        <a
+          id="footer-official-link"
+          data-official-link
+          href="https://dai2group.jp/pages/seiriken"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          https://dai2group.jp/pages/seiriken
+        </a>
+      </p>
+      <p class="footer-sub">
+        待ち時間の推定値・通知タイミングは通信状況や運営状況により変動する目安であり、正確な呼び出しを保証するものではありません。
+      </p>
+    </footer>
+  </div>
+
+  <!-- Official Page Ticket Input Modal -->
+  <div
+    id="official-link-modal"
+    class="modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="official-modal-title"
+    aria-describedby="official-modal-desc"
+  >
+    <div id="official-modal-dialog" class="modal-dialog" data-modal-kind="lottery">
+      <div class="modal-header">
+        <h2 id="official-modal-title" class="modal-title">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>公式ページを開く</span>
+        </h2>
+        <button id="official-modal-close" class="modal-close-btn" type="button" aria-label="閉じる">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p id="official-modal-desc" class="modal-desc">
+        公式ページで整理券を確認するには種別と番号が必要です
+      </p>
+
+      <form id="official-modal-form" class="modal-form" novalidate>
+        <div class="modal-field">
+          <span id="official-modal-kind-label" class="modal-field-label">整理券の種別</span>
+          <div class="segmented-control modal-kind-control" role="radiogroup" aria-labelledby="official-modal-kind-label">
+            <button
+              id="official-modal-kind-lottery"
+              class="segment-btn modal-kind-btn active"
+              type="button"
+              role="radio"
+              aria-checked="true"
+              data-modal-kind="lottery"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <path d="M13 5v2"></path>
+                <path d="M13 17v2"></path>
+                <path d="M13 11v2"></path>
+              </svg>
+              <span class="segment-label">インチキくじ</span>
+            </button>
+            <button
+              id="official-modal-kind-goods"
+              class="segment-btn modal-kind-btn"
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-modal-kind="goods"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              <span class="segment-label">グッズストア</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-field">
+          <label for="official-modal-number" class="modal-field-label">整理券番号</label>
+          <input
+            id="official-modal-number"
+            class="modal-number-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="99999"
+            step="1"
+            placeholder="例: 176"
+            autocomplete="off"
+            required
+          >
+          <p id="official-modal-error" class="modal-error hidden" role="alert"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button id="official-modal-cancel" class="secondary-btn modal-cancel-btn" type="button">
+            キャンセル
+          </button>
+          <button id="official-modal-submit" class="primary-btn modal-submit-btn" type="submit" disabled>
+            <span>公式ページを開く</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./share-card-layout.js?v=__ASSET_VERSION__"></script>
+  <script src="./queue-canvas.js?v=__ASSET_VERSION__"></script>
+  <script src="./schedule-helper.js?v=__ASSET_VERSION__"></script>
+  <script src="./app.js?v=__ASSET_VERSION__"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "先行上映会 整理券モニター（非公式）",
+  "short_name": "整理券モニター",
+  "description": "だいにぐるーぷ先行上映会の整理券呼び出し状況・待ち時間目安・Web Push通知（非公式ファンメイド）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e241c",
+  "theme_color": "#0e241c",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
